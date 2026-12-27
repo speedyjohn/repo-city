@@ -5,7 +5,7 @@ import { beaconMaterial } from "./materials";
 
 const TOWERS_WITH_BEACON = 6;
 
-/** Краны у самых активных файлов и красные огни на кранах и небоскрёбах. */
+/** Cranes next to the busiest files, red lights on cranes and skyscrapers. */
 export class Cranes {
   readonly group = new THREE.Group();
 

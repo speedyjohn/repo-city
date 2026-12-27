@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-/** Общие для всех материалов значения. */
+/** Uniforms shared by all materials. */
 export const shared = {
   uTime: { value: 0 },
   uScale: { value: 800 },
@@ -46,7 +46,7 @@ interface Patch {
   emissive: string;
 }
 
-/** Дополняет стандартный материал, чтобы свет, тени и туман остались от three.js. */
+/** Extends the stock material to keep lights, shadows and fog from three.js. */
 function patchLambert({
   name,
   uniforms,
@@ -57,7 +57,7 @@ function patchLambert({
   emissive,
 }: Patch) {
   const material = new THREE.MeshLambertMaterial();
-  // Без своего ключа three.js возьмёт один шейдер на все такие материалы.
+  // Without its own key three.js would reuse one shader for all such materials.
   material.customProgramCacheKey = () => name;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared, uniforms);
@@ -72,19 +72,19 @@ function patchLambert({
   return material;
 }
 
-/** Дом: горящие окна, ржавчина и подсветка карниза цветом файла. */
+/** A building: lit windows, rust and a roof edge glowing in the colour of the file. */
 export function buildingMaterial(): THREE.MeshLambertMaterial {
   return patchLambert({
     name: "building",
     vertexHead: /* glsl */ `
       uniform float uScale;
-      attribute vec3 aLook; // доля горящих окон, ржавчина, номер дома
+      attribute vec3 aLook; // share of lit windows, rust, building number
       flat varying vec3 vLook;
       flat varying float vZoom;
     `,
     vertex: /* glsl */ `
       vLook = aLook;
-      // Размер окон один на весь дом, поэтому расстояние берётся до его середины.
+      // Window size is the same for the whole building, so distance is taken to its middle.
       vec4 middle = modelViewMatrix * instanceMatrix * vec4(0., .5, 0., 1.);
       vZoom = max(0., log2(max(length(middle.xyz) * 4.6 / uScale, 1e-4)) + 1.);
     `,
@@ -94,13 +94,13 @@ export function buildingMaterial(): THREE.MeshLambertMaterial {
       flat varying float vZoom;
       ${NOISE}
 
-      // rgb: свет окон, a: доля стекла
+      // rgb: window light, a: share of glass
       vec4 windows(vec2 cell, vec2 blur, float scale, float face, vec3 paint) {
         cell /= scale;
         blur /= scale;
         vec2 f = fract(cell), edge = vec2(.2, .24);
         vec2 glass = smoothstep(edge - blur, edge + blur, f) * smoothstep(edge - blur, edge + blur, 1. - f);
-        // Под острым углом сетку не разглядеть, там берётся её средняя яркость.
+        // At a sharp angle the grid is unreadable, so its average brightness is used.
         glass = mix(glass, vec2(.6, .52), smoothstep(.35, .8, blur));
 
         vec3 id = vec3(floor(cell), face + scale * 3.);
@@ -136,7 +136,7 @@ export function buildingMaterial(): THREE.MeshLambertMaterial {
         float trim = max(.13, pixel * 1.1);
         float trimLight = 1.9 * min(1., .2 / pixel);
         float wear = 1. - .8 * rust;
-        // max() нужен из-за сглаживания: точка может оказаться чуть за краем грани.
+        // max() is for antialiasing, which can sample a point just outside the face.
         if (abs(vFace.y) < .5) {
           bool isSide = abs(vFace.x) > .5;
           float width = isSide ? vSize.z : vSize.x;
@@ -145,7 +145,7 @@ export function buildingMaterial(): THREE.MeshLambertMaterial {
           vec2 cell = vec2(across / width, vPoint.y / vSize.y) * count, blur = fwidth(cell);
           float face = floor(vLook.z * 97. + .5) * 11. + (isSide ? 5. : 0.) + floor(vFace.x + vFace.z + .5);
 
-          // Издалека соседние окна сливаются в одно, переход между масштабами плавный.
+          // From afar neighbouring windows merge into one, with a smooth transition.
           float zoom = floor(vZoom), blend = smoothstep(.7, 1., vZoom - zoom);
           vec4 lit = windows(cell, blur, exp2(zoom), face, paint);
           if (blend > 0.) lit = mix(lit, windows(cell, blur, exp2(zoom + 1.), face, paint), blend);
@@ -163,7 +163,7 @@ export function buildingMaterial(): THREE.MeshLambertMaterial {
   });
 }
 
-/** Плита района с пятнами света под фонарями. */
+/** A district slab with pools of light under the lamps. */
 export function slabMaterial(lampStep: number): THREE.MeshLambertMaterial {
   return patchLambert({
     name: "slab",
@@ -182,11 +182,11 @@ export function slabMaterial(lampStep: number): THREE.MeshLambertMaterial {
   });
 }
 
-/** Свет из окон на земле вокруг дома. */
+/** Light from the windows on the ground around a building. */
 export function spillMaterial(): THREE.ShaderMaterial {
   return additive(
     /* glsl */ `
-      attribute vec2 aGlow; // яркость и ширина пятна
+      attribute vec2 aGlow; // brightness and width of the pool
       uniform float uScale;
       varying vec2 vPoint, vInner, vGlow;
       void main() {
@@ -197,7 +197,7 @@ export function spillMaterial(): THREE.ShaderMaterial {
         vPoint = position.xz * size;
         vInner = (size - aGlow.y) * .5;
         vGlow = vec2(aGlow.x * smoothstep(5., 12., pixels), aGlow.y);
-        // Слишком мелкое пятно уводится за экран, чтобы не тратить на него видеокарту.
+        // A pool that is too small is moved off screen to save GPU time.
         gl_Position = pixels < 5. ? vec4(2., 2., 2., 1.) : projectionMatrix * view;
       }
     `,
@@ -219,7 +219,7 @@ export const beaconMaterial = () =>
     "size = .9; vColor = vec3(1., .08, .05) * (1. + 5. * smoothstep(.2, .9, sin(uTime * 2.2 + p.x)));",
   );
 
-/** Машина объезжает район по периметру: навстречу видны фары, вслед красные огни. */
+/** A car circles a district: headlights one way, red tail lights the other. */
 export const carMaterial = () =>
   pointMaterial(
     /* glsl */ `
@@ -276,7 +276,7 @@ export function skyMaterial(haze: string): THREE.ShaderMaterial {
   });
 }
 
-/** Светящаяся точка. place задаёт p, size и vColor. */
+/** A glowing point. `place` sets p, size and vColor. */
 function pointMaterial(place: string, attributes = ""): THREE.ShaderMaterial {
   return additive(
     /* glsl */ `

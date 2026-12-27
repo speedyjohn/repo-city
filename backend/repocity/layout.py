@@ -1,8 +1,8 @@
-"""Раскладка города: папки становятся районами, файлы участками (squarified treemap)."""
+"""City layout: folders become districts, files become lots (squarified treemap)."""
 
 from dataclasses import dataclass, field
 
-Rect = tuple[float, float, float, float]  # x, z, ширина, глубина
+Rect = tuple[float, float, float, float]  # x, z, width, depth
 
 
 @dataclass
@@ -21,7 +21,7 @@ class Node:
 
 
 def layout(paths: list[str], weights: list[float], size: float) -> tuple[list[Rect], list[District]]:
-    """Размещает файлы в квадрате со стороной size и центром в нуле."""
+    """Places files in a square with the given side, centred at zero."""
     files: list[Rect] = [(0.0, 0.0, 0.0, 0.0)] * len(paths)
     districts: list[District] = []
 
@@ -48,7 +48,7 @@ def _build_tree(paths: list[str], weights: list[float]) -> Node:
     for i, (path, weight) in enumerate(zip(paths, weights, strict=True)):
         node, parts = root, path.split("/")
         for depth, part in enumerate(parts, 1):
-            # Файл и папка в разное время могли носить одно имя, поэтому ключ различает их.
+            # A file and a folder may have shared a name at different times, so the key tells them apart.
             key = (depth == len(parts), part)
             node = node.children.setdefault(key, Node("/".join(parts[:depth])))
             node.weight += weight
@@ -57,7 +57,7 @@ def _build_tree(paths: list[str], weights: list[float]) -> Node:
 
 
 def _skip_single_folders(node: Node) -> Node:
-    """Схлопывает цепочки вроде src/main/java в один район."""
+    """Collapses chains like src/main/java into one district."""
     while len(node.children) == 1:
         child = next(iter(node.children.values()))
         if child.file is not None:
@@ -72,7 +72,7 @@ def _inset(rect: Rect, margin: float) -> Rect:
 
 
 def squarify(weights: list[float], rect: Rect) -> list[Rect]:
-    """Делит прямоугольник пропорционально весам. Веса должны идти по убыванию."""
+    """Splits a rectangle in proportion to the weights, which must be in descending order."""
     x, z, width, depth = rect
     scale = width * depth / sum(weights)
     areas = [weight * scale for weight in weights]
@@ -97,7 +97,7 @@ def squarify(weights: list[float], rect: Rect) -> list[Rect]:
 
 
 def _pick_row(areas: list[float], side: float) -> list[float]:
-    """Набирает ряд, пока ячейки становятся ближе к квадратам."""
+    """Fills a row for as long as its cells keep getting closer to squares."""
     total, worst = 0.0, float("inf")
     for i, area in enumerate(areas):
         total += area

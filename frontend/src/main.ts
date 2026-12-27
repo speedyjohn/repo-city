@@ -123,7 +123,7 @@ class App {
     return this.request;
   }
 
-  /** После отмены или ошибки остаётся прошлый город, а если его не было, открывается пример. */
+  /** After a cancel or an error the previous city stays. If there was none, the example opens. */
   private leaveBuild(): void {
     hideProgress();
     if (this.city) return;
@@ -265,7 +265,7 @@ function saveGraphics(value: Graphics): void {
   try {
     localStorage.setItem(GRAPHICS_KEY, value);
   } catch {
-    // В приватном режиме хранилище бывает закрыто, выбор проживёт до перезагрузки.
+    // Storage can be blocked in private mode, the choice then lasts until reload.
   }
 }
 

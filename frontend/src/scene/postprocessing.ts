@@ -36,7 +36,7 @@ export class Postprocessing {
 
 const READ_PIXEL = "vec4 texel = texture2D( tDiffuse, vUv );";
 
-/** Свечение из three.js в половинном разрешении, с плавным спадом и защитой от битых пикселей. */
+/** Half-resolution bloom with a smooth falloff and protection from broken pixels. */
 class SoftBloomPass extends UnrealBloomPass {
   constructor() {
     super(new THREE.Vector2(1, 1), 0.7, 0.5, 0.95);
@@ -48,7 +48,7 @@ class SoftBloomPass extends UnrealBloomPass {
     super.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
   }
 
-  /** Один пиксель с NaN или бесконечностью размылся бы на пол-экрана. */
+  /** A single NaN or infinite pixel would blur across half of the screen. */
   private guardInput(): void {
     const material = this.materialHighPassFilter;
     if (!material.fragmentShader.includes(READ_PIXEL)) throw new Error("Шейдер UnrealBloomPass изменился");
@@ -70,7 +70,7 @@ class SoftBloomPass extends UnrealBloomPass {
       );
   }
 
-  /** Штатное ядро обрезано слишком рано, и вокруг ярких точек видны квадраты. */
+  /** The stock kernel is cut off too early, which leaves squares around bright points. */
   private smoothBlur(): void {
     for (const { uniforms } of this.separableBlurMaterials) {
       const size = uniforms.gaussianCoefficients.value.length;

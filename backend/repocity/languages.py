@@ -1,4 +1,4 @@
-"""Язык файла, фильтр мусора и подсчёт функций и классов."""
+"""File language, junk filter and definition counting."""
 
 import re
 
@@ -153,6 +153,6 @@ def language(path: str) -> str:
 
 
 def count_definitions(text: str, lang: str) -> int:
-    """Приблизительно, регулярками. Для Markdown считаются заголовки."""
+    """An estimate based on regular expressions. For Markdown it counts headings."""
     pattern = DEFINITIONS.get(lang)
     return sum(1 for _ in pattern.finditer(text)) if pattern else 0

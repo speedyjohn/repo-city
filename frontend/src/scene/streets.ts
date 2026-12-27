@@ -9,7 +9,7 @@ const LAMP_INSET = 0.3;
 
 type Road = [...Rect, height: number];
 
-/** Плиты районов, фонари по их краям и машины на дорогах. */
+/** District slabs, the lamps along their edges and the cars on the roads. */
 export class Streets {
   readonly group = new THREE.Group();
   private readonly cars: THREE.Points;
@@ -32,7 +32,7 @@ export class Streets {
   }
 }
 
-/** Высота земли под каждым файлом: чем глубже папка, тем выше бордюр. */
+/** Ground height under each file: the deeper the folder, the higher the curb. */
 export function groundLevels(city: City): Float32Array {
   const depths = new Map(city.districts.map(({ path, depth }) => [path, depth]));
   return Float32Array.from(city.files, ({ path }) => {
@@ -68,7 +68,7 @@ function createSlabs({ size, districts }: City, lampStep: number): THREE.Instanc
   return slabs;
 }
 
-/** Участки видны и без домов: по ним заметно, где файлы ещё не появились или уже удалены. */
+/** Empty lots stay visible to show files that don't exist yet or were deleted. */
 function createLots(city: City): THREE.InstancedMesh {
   const material = new THREE.MeshLambertMaterial({ color: "#1a2036" });
   const lots = new THREE.InstancedMesh(unitBox(), material, city.files.length);
@@ -107,7 +107,7 @@ function lampOffsets(length: number, step: number): number[] {
   return Array.from({ length: perSide * 2 + 1 }, (_, i) => (i - perSide) * step);
 }
 
-/** Машины ездят по кругу вдоль крупных районов, их положение считает шейдер. */
+/** Cars circle the large districts, the shader computes their positions. */
 function createCars({ size, districts }: City, lampStep: number): THREE.Points {
   const roads: Road[] = [
     [-size / 2, -size / 2, size, size, CURB],
@@ -133,7 +133,7 @@ function createCars({ size, districts }: City, lampStep: number): THREE.Points {
   return alwaysDrawn(new THREE.Points(geometry, carMaterial()));
 }
 
-/** Длинной дороге достаётся больше машин. */
+/** Longer roads get more cars. */
 function roadAt(roads: Road[], distance: number): Road {
   for (const road of roads) {
     distance -= road[2] + road[3];

@@ -5,9 +5,9 @@ export interface CityFile {
   lang: string;
   defs: number;
   rect: Rect;
-  /** Пары [срез, строк] в моменты изменений, -1 означает, что файла нет. */
+  /** Pairs of [snapshot, lines] where the count changes, -1 means there is no file. */
   lines: number[];
-  /** Пары [срез, коммитов]. */
+  /** Pairs of [snapshot, commits]. */
   touches: number[];
   authors: [author: number, commits: number][];
   commits: number[];
@@ -46,13 +46,13 @@ export interface City {
   districts: District[];
 }
 
-/** Состояние всех файлов на один срез истории. */
+/** State of every file at one snapshot. */
 export interface CityState {
   lines: Float32Array;
   commits: Float32Array;
   recentCommits: Float32Array;
   idleDays: Float32Array;
-  /** Место файла по «строки × коммиты» среди живых, от 0 до 1. */
+  /** Rank by lines × commits among existing files, from 0 to 1. */
   heat: Float32Array;
   hottest: number[];
   busiest: number[];

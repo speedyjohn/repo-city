@@ -1,2 +1,2 @@
 class RepoCityError(Exception):
-    """Ошибка с текстом, который можно показать пользователю."""
+    """An error whose text is safe to show to the user."""

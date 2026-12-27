@@ -1,4 +1,4 @@
-"""Чтение git-истории. Код репозитория не запускается и не выкладывается на диск."""
+"""Reads git history. Repository code is never executed or checked out."""
 
 import subprocess
 from collections.abc import Callable
@@ -12,7 +12,7 @@ MAX_BLOB_BYTES = 1_000_000
 BLOB_BATCH = 1500
 SUBJECT_LENGTH = 120
 
-Tree = dict[str, str]  # нынешний путь файла -> blob
+Tree = dict[str, str]  # current file path -> blob
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class Commit:
 
 
 class Renames:
-    """Сводит старые имена файлов к нынешним. Историю надо обходить от новых коммитов к старым."""
+    """Maps old file names to current ones. History must be walked from newest to oldest."""
 
     def __init__(self) -> None:
         self._current: dict[str, str] = {}
@@ -52,7 +52,7 @@ def git_text(repo: Path, *args: str) -> str:
 
 
 def read_main_branch(repo: Path) -> list[Commit]:
-    """Коммиты основной ветки от старых к новым."""
+    """Main branch commits, oldest first."""
     log = git_text(repo, "log", "--first-parent", "--reverse", "--format=%H%x02%ct%x02%aN%x02%s", "HEAD")
     commits = []
     for line in filter(None, log.split("\n")):
@@ -62,7 +62,7 @@ def read_main_branch(repo: Path) -> list[Commit]:
 
 
 def read_commits(repo: Path) -> list[Commit]:
-    """Все коммиты без мержей от новых к старым, с путями затронутых файлов."""
+    """All commits except merges, newest first, with the paths they touched."""
     log = git_text(
         repo, "log", "--no-merges", "--topo-order", "-M", "--numstat", "-z",
         "--format=%x01%H%x02%ct%x02%aN%x02%s%x03", "HEAD",
@@ -88,7 +88,7 @@ def _parse_numstat(body: str) -> tuple[list[str], list[tuple[str, str]]]:
             continue
         if columns[2]:
             paths.append(columns[2])
-        else:  # у переименования старый и новый путь идут отдельными полями
+        else:  # a rename stores the old and the new path as separate fields
             old, new = next(fields), next(fields)
             paths.append(new)
             moves.append((old, new))
@@ -140,7 +140,7 @@ def _read_tree(repo: Path, sha: str, renames: Renames) -> Tree:
 def measure_blobs(
     repo: Path, blobs: list[str], paths: dict[str, str]
 ) -> tuple[dict[str, int], dict[str, int]]:
-    """Строки для всех blob и число функций для тех, чей путь известен. Бинарники пропускаются."""
+    """Line counts for all blobs, definition counts for those with a known path. Skips binaries."""
     lines, definitions = {}, {}
     for start in range(0, len(blobs), BLOB_BATCH):
         batch = blobs[start : start + BLOB_BATCH]

@@ -1,4 +1,4 @@
-"""Разбор ссылки и клонирование публичного репозитория с GitHub."""
+"""Parses the link and clones a public GitHub repository."""
 
 import os
 import re
@@ -20,13 +20,13 @@ _REPO = re.compile(
 )
 _PROGRESS = re.compile(rb"Receiving objects:\s+(\d+)%")
 
-# Без сохранённых логинов и запроса пароля: приватные репозитории просто не откроются.
+# No saved credentials and no password prompt: private repositories simply fail to open.
 _GIT = ["git", "-c", "credential.helper=", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always"]
 _ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "true", "LC_ALL": "C"}
 
 
 def parse_repo(link: str) -> str:
-    """Возвращает owner/name или бросает ошибку, если это не ссылка на репозиторий."""
+    """Returns owner/name, or raises if the text is not a repository link."""
     match = _REPO.fullmatch(re.split(r"[?#]", link.strip(), maxsplit=1)[0].rstrip("/"))
     if not match or not match["name"].strip("."):
         raise RepoCityError("Нужна ссылка вида https://github.com/владелец/репозиторий.")
@@ -79,7 +79,7 @@ def _size_mb(folder: Path) -> float:
             try:
                 total += os.lstat(os.path.join(root, name)).st_size
             except FileNotFoundError:
-                continue  # git переименовывает временные файлы на ходу
+                continue  # git renames temporary files while cloning
     return total / 1e6
 
 

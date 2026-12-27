@@ -9,16 +9,16 @@ const RUST_FROM_DAYS = 180;
 const RUST_FULL_DAYS = 730;
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
-/** Высота растёт как корень из числа строк, иначе один файл закрывает весь город. */
+/** Height grows as the square root of lines, otherwise one file hides the whole city. */
 const heightOf = (lines: number) => (lines >= 0 ? 0.35 + Math.sqrt(lines) * 0.62 : 0);
 
-/** После правки горят почти все окна, через полгода четверть, через год единицы. */
+/** Almost all windows are lit after a change, a quarter after six months, a few after a year. */
 const litShare = (idleDays: number) => 0.03 + 0.87 * Math.exp(-idleDays / 130);
 
 const rustShare = (idleDays: number) =>
   THREE.MathUtils.clamp((idleDays - RUST_FROM_DAYS) / (RUST_FULL_DAYS - RUST_FROM_DAYS), 0, 1);
 
-/** Все дома рисуются одним вызовом, поэтому тысячи файлов не тормозят. */
+/** All buildings are one draw call, so thousands of files stay fast. */
 export class Buildings {
   readonly group = new THREE.Group();
   readonly levels: Float32Array;
@@ -73,7 +73,7 @@ export class Buildings {
     }
   }
 
-  /** Сдвигает высоты и цвета к цели. Возвращает false, когда всё уже на месте. */
+  /** Moves heights and colours towards their targets. Returns false once everything has arrived. */
   grow(seconds: number): boolean {
     const share = 1 - Math.exp(-seconds * GROWTH_SPEED);
     const heightsMoving = approach(this.heights, this.targetHeights, share, 0.01);
@@ -103,7 +103,7 @@ export class Buildings {
     frame.position.set(x, this.levels[file], z);
   }
 
-  /** Пересекает луч с коробками напрямую, это намного быстрее перебора треугольников. */
+  /** Intersects the ray with boxes directly, which is much faster than testing triangles. */
   pick({ origin, direction }: THREE.Ray): number | null {
     let nearest = Infinity;
     let picked: number | null = null;

@@ -1,4 +1,4 @@
-"""Очередь сборок, кэш готовых городов и ограничение по адресу."""
+"""Build queue, cache of finished cities and per-address rate limit."""
 
 import asyncio
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 
 PARALLEL_BUILDS = 2
 MAX_WAITING = 20
-BUILD_SECONDS = 270  # Vercel обрывает запрос на 300-й секунде
+BUILD_SECONDS = 270  # Vercel drops a request after 300 seconds
 CACHE_SECONDS = 3600
 CACHED_CITIES = 40
 
@@ -40,7 +40,7 @@ class CityCache:
 
 
 class RateLimiter:
-    """Скользящее окно: не больше limit запросов с адреса за window секунд."""
+    """Sliding window: at most `limit` requests per address in `window` seconds."""
 
     def __init__(self, limit: int = 10, window: float = 600) -> None:
         self._limit, self._window = limit, window
@@ -87,7 +87,7 @@ class QueueFull(Exception):
 
 
 class BuildQueue:
-    """Одинаковые запросы ждут одну сборку. Если ждать больше некому, она отменяется."""
+    """Identical requests share one build. A build nobody waits for is cancelled."""
 
     def __init__(self, cache: CityCache, parallel: int = PARALLEL_BUILDS) -> None:
         self._cache = cache
@@ -161,7 +161,7 @@ class BuildQueue:
 
 
 async def _kill_group(process: asyncio.subprocess.Process) -> None:
-    """Вместе с воркером останавливает запущенный им git."""
+    """Stops the worker together with the git process it started."""
     if process.returncode is None:
         os.killpg(process.pid, signal.SIGKILL)
         await process.wait()

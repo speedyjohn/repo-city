@@ -1,6 +1,6 @@
 export const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-/** Данные репозитория попадают на страницу только как текст, поэтому разметка в них безопасна. */
+/** Repository data only reaches the page as text, so any markup in it is harmless. */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Partial<HTMLElementTagNameMap[K]> = {},

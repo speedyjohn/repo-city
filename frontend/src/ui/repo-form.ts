@@ -1,7 +1,7 @@
 import { parseRepo } from "../api";
 import { byId } from "./dom";
 
-/** Ссылку можно ввести в поле или просто вставить в любом месте страницы. */
+/** A link can be typed into the field or pasted anywhere on the page. */
 export function setupRepoForm(onRepo: (repo: string) => void): void {
   const form = byId<HTMLFormElement>("open");
   const input = byId<HTMLInputElement>("repo");

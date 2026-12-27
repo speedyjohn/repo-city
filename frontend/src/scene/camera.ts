@@ -41,12 +41,12 @@ export class CameraRig {
     window.addEventListener("blur", () => this.keys.clear());
   }
 
-  /** Показывает весь город. На узком экране отъезжает дальше. */
+  /** Shows the whole city, from further away on narrow screens. */
   overview(size: number, instant: boolean): void {
     this.controls.maxDistance = size * 2.2;
     const isWide = this.camera.aspect > 1.2;
     const distance = size * 1.4 * Math.max(1, 0.8 / this.camera.aspect);
-    // Слева лежат подписи, поэтому на широком экране город сдвинут вправо.
+    // The left column covers part of a wide screen, so the city is shifted to the right.
     const target = isWide
       ? new THREE.Vector3(-0.05, 0.075, 0.04).multiplyScalar(size)
       : new THREE.Vector3(0, 0, 0.04).multiplyScalar(size);

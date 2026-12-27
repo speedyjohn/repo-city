@@ -33,7 +33,7 @@
   --gutter: 24px;
 }
 
-/* Основа */
+/* Base */
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -130,7 +130,7 @@ input[type="search"],
   color: var(--ink);
 }
 
-/* Город и таблички районов */
+/* City and district labels */
 #view,
 #labels {
   position: fixed;
@@ -165,7 +165,7 @@ input[type="search"],
   background: var(--accent);
 }
 
-/* Шапка */
+/* Header */
 #header {
   position: fixed;
   inset: 0 0 auto;
@@ -215,7 +215,7 @@ input[type="search"],
   min-width: 92px;
 }
 
-/* Левая колонка */
+/* Left column */
 #side {
   position: fixed;
   top: 92px;
@@ -328,7 +328,7 @@ li + li > .file {
   border-top: 1px solid var(--rule);
 }
 
-/* Лист справа: файл или справка */
+/* Right sheet: file details or help */
 .sheet {
   position: fixed;
   top: 92px;
@@ -433,7 +433,7 @@ li + li > .file {
   border-color: var(--accent);
 }
 
-/* История как силуэт города */
+/* History as a city skyline */
 #time {
   position: fixed;
   inset: auto 0 0;
@@ -538,7 +538,7 @@ li + li > .file {
   pointer-events: none;
 }
 
-/* Ход сборки */
+/* Build progress */
 #progress {
   position: fixed;
   inset: 0;

@@ -8,7 +8,7 @@ DAY = 86_400
 
 
 class FakeRepo:
-    """Временный репозиторий, где каждый коммит сделан на день позже предыдущего."""
+    """A temporary repository where every commit is a day later than the previous one."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -30,7 +30,7 @@ class FakeRepo:
         subprocess.run(["git", "-C", self.path, *args], check=True, capture_output=True, env=env)
 
     def commit(self, files: dict[str, str | bytes | None], author: str = "Аня") -> None:
-        """None вместо содержимого удаляет файл."""
+        """None instead of content deletes the file."""
         for name, content in files.items():
             file = self.path / name
             if content is None:

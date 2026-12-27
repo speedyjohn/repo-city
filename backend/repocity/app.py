@@ -21,7 +21,7 @@ limiter = RateLimiter()
 
 @app.get("/api/city/{repo:path}")
 async def get_city(repo: str) -> Response:
-    """Готовый город. Если его ещё нет, фронтенд идёт за сборкой в /api/build."""
+    """A finished city. If there is none yet, the frontend asks /api/build for it."""
     city = cache.get(_parse(repo))
     if city is None:
         raise HTTPException(404, "Этот город ещё не построен.", {"Cache-Control": "no-store"})
@@ -35,7 +35,7 @@ async def get_city(repo: str) -> Response:
 
 @app.get("/api/build/{repo:path}")
 async def build_city(repo: str, request: Request) -> StreamingResponse:
-    """Ход сборки строками JSON, последней строкой приходит сам город или ошибка."""
+    """Build progress as JSON lines. The last line holds the city or an error."""
     name = _parse(repo)
     if not limiter.allow(_address(request)):
         raise HTTPException(429, "Слишком много городов подряд. Подожди 10 минут и попробуй снова.")
@@ -66,14 +66,14 @@ def _parse(repo: str) -> str:
 
 
 def _address(request: Request) -> str:
-    # Заголовку можно верить только за прокси Vercel: он перезаписывает его сам.
+    # Only trustworthy behind the Vercel proxy, which overwrites this header.
     if os.environ.get("VERCEL") and (forwarded := request.headers.get("x-forwarded-for")):
         return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 
 if FRONTEND.is_dir():
-    # Локально фронтенд раздаёт сам сервер, на Vercel этим занимается CDN.
+    # Locally the server hosts the frontend itself, on Vercel the CDN does it.
     @app.get("/{path:path}", include_in_schema=False)
     async def frontend(path: str) -> FileResponse:
         file = (FRONTEND / path).resolve()

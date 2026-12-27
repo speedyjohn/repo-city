@@ -77,7 +77,7 @@ export class CityScene {
     this.rig.overview(city.size, true);
   }
 
-  /** alarm включает режим, где окна светятся цветом дома. */
+  /** `alarm` makes the windows glow in the colour of the building. */
   setState(state: CityState, colors: THREE.Color[], options: { instant: boolean; alarm: boolean }): void {
     if (!this.city || !this.buildings || !this.streets) return;
     shared.uAlarm.value = Number(options.alarm);
@@ -118,7 +118,7 @@ export class CityScene {
     const sinceDraw = time - this.lastDraw;
     if (this.quality.level.ambient && !this.calm.matches) {
       shared.uTime.value += seconds;
-      // Пока камера стоит, движутся только машины и огни, им хватает 30 кадров в секунду.
+      // While the camera is still, only cars and lights move, and 30 frames per second is enough.
       if (isActive || sinceDraw > IDLE_FRAME_MS - 3) this.isDirty = true;
     }
     if (!this.isDirty) return;
@@ -134,7 +134,7 @@ export class CityScene {
     this.isDirty = this.viewChanged = false;
   }
 
-  /** Что-то движется: рисуем на полной скорости и заодно измеряем её. */
+  /** Something is moving: draw at full speed and measure it along the way. */
   private keepActive(): void {
     this.isDirty = this.viewChanged = true;
     this.activeUntil = performance.now() + ACTIVE_MS;
@@ -216,7 +216,7 @@ function aimMoon(moon: THREE.DirectionalLight, citySize: number): void {
 }
 
 function createSelectionFrame(): THREE.LineSegments {
-  // Цвет ярче единицы, чтобы рамка попадала в свечение.
+  // Brighter than one, so that the frame is picked up by the bloom.
   const material = new THREE.LineBasicMaterial({ color: new THREE.Color(3, 2.7, 2.1) });
   const frame = new THREE.LineSegments(new THREE.EdgesGeometry(unitBox()), material);
   frame.visible = false;

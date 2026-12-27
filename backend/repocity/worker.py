@@ -1,6 +1,6 @@
-"""Сборка одного города в отдельном процессе: python -m repocity.worker owner/name результат.json.gz
+"""Builds one city in a separate process: python -m repocity.worker owner/name result.json.gz
 
-Ход работы идёт в stdout строками JSON. Отдельный процесс можно остановить, не задев сервер.
+Progress goes to stdout as JSON lines. A separate process can be killed without touching the server.
 """
 
 import gzip

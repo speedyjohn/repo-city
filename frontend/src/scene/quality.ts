@@ -3,7 +3,7 @@ export type Graphics = "auto" | "high" | "fast";
 export interface Level {
   pixelRatio: number;
   bloom: boolean;
-  /** Движутся ли машины и огни, пока камера стоит. */
+  /** Whether cars and lights move while the camera is still. */
   ambient: boolean;
 }
 
@@ -18,7 +18,7 @@ const SAMPLE_FRAMES = 30;
 const SLOW_FRAME = 1 / 40;
 const MIN_GAIN = 0.07;
 
-/** Следит за частотой кадров и при нехватке снижает качество по шагам. */
+/** Watches the frame rate and lowers the quality step by step when it drops. */
 export class Quality {
   private index = 0;
   private auto = true;
@@ -46,7 +46,7 @@ export class Quality {
     this.seconds = this.frames = 0;
 
     if (this.beforeStep && average > this.beforeStep * (1 - MIN_GAIN)) {
-      // Шаг не помог, значит дело не в видеокарте. Возвращаем прежнее качество.
+      // The step didn't help, so the GPU is not the bottleneck. Go back.
       this.auto = false;
       this.moveTo(this.index - 1);
       return;

@@ -6,7 +6,7 @@ export interface Route {
   snapshot: string | null;
 }
 
-/** Адрес города это /owner/name, но подойдёт и ссылка на GitHub, приписанная к адресу сайта. */
+/** A city lives at /owner/name, but a full GitHub link after the site address works too. */
 export function readRoute(): Route {
   return {
     repo: parseRepo(decodeURIComponent(location.pathname.slice(1))),
@@ -14,7 +14,7 @@ export function readRoute(): Route {
   };
 }
 
-/** Без репозитория открывает главную с примером. */
+/** Without a repository it opens the home page with the example. */
 export function openRoute(repo: string | null): void {
   if (readRoute().repo !== repo) history.pushState(null, "", `/${repo ?? ""}`);
 }

@@ -35,7 +35,7 @@ export class Labels {
     this.host.replaceChildren(...this.labels.map(({ button }) => button));
   }
 
-  /** Крупные районы идут первыми, поэтому при наложении прячутся мелкие. */
+  /** Large districts come first, so small ones are hidden on overlap. */
   place(camera: THREE.Camera, isBuilt: (file: number) => boolean): void {
     const { clientWidth: width, clientHeight: height } = this.host;
     const isWide = width > WIDE_SCREEN;
@@ -65,7 +65,7 @@ export class Labels {
   }
 }
 
-/** Начинает с верхних папок и раскрывает самые большие, пока подписей не станет достаточно. */
+/** Starts with top-level folders and splits the largest ones until there are enough labels. */
 function pickDistricts(districts: District[]): District[] {
   const area = ({ rect }: District) => rect[2] * rect[3];
   const children = (parent: District) =>

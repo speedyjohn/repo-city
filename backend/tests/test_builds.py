@@ -7,7 +7,7 @@ from repocity.builds import BuildQueue, CityCache, QueueFull, RateLimiter
 
 
 class SlowQueue(BuildQueue):
-    """Очередь, где сборка ждёт отмашки вместо запуска воркера."""
+    """A queue where a build waits for a signal instead of running the worker."""
 
     def __init__(self) -> None:
         super().__init__(CityCache(), parallel=1)

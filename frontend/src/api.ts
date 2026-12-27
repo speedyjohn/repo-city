@@ -7,7 +7,7 @@ type BuildResult = { city: City } | { error: string };
 const REPO =
   /^(?:(?:https?:\/+)?(?:www\.)?github\.com\/)?([a-z\d](?:[a-z\d-]*[a-z\d])?)\/([\w.-]+?)(?:\.git)?(?:\/.*)?$/i;
 
-/** Достаёт owner/name из любой ссылки на GitHub. */
+/** Extracts owner/name from any GitHub link. */
 export function parseRepo(text: string): string | null {
   const [link] = text.trim().split(/[?#]/);
   const match = REPO.exec(link.replace(/\/+$/, ""));
@@ -18,7 +18,7 @@ export async function fetchExample(): Promise<City> {
   return readJson(await fetch("/data/fastapi.json"));
 }
 
-/** Берёт готовый город, а если его ещё нет, запускает сборку и сообщает о её ходе. */
+/** Returns a finished city, or starts a build and reports its progress. */
 export async function fetchCity(
   repo: string,
   onEvent: (event: BuildEvent) => void,

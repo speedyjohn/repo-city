@@ -1,27 +1,27 @@
 # Repo City
 
-Вставляешь ссылку на GitHub-репозиторий - получаешь его в виде ночного 3D-города. Папки - районы, файлы - дома. Историю можно промотать и посмотреть, как город строился.
+Paste a link to a GitHub repository and see it as a 3D city at night. Folders are districts, files are buildings. You can scrub through the history and watch the city grow.
 
-![Как рос FastAPI](docs/timelapse.gif)
+![FastAPI growing over time](docs/timelapse.gif)
 
-Попробовать: https://repo-city-chi.vercel.app
+Try it: https://repo-city-chi.vercel.app (the interface is in Russian)
 
-## Как это читать
+## How to read it
 
-- **Высота дома** - сколько строк в файле
-- **Площадь** - сколько в нём функций и классов
-- **Свет в окнах** - насколько давно файл меняли
-- **Ржавчина** - файл не трогали больше полугода
-- **Краны** - файлы, которые сейчас меняют чаще всего
-- **Пустые участки** - файлы, которых ещё нет или которые удалили
+- **Height** - lines in the file
+- **Footprint** - functions and classes in it
+- **Lit windows** - how recently the file was changed
+- **Rust** - nobody has touched the file for over six months
+- **Cranes** - files that change the most right now
+- **Empty lots** - files that don't exist yet or were deleted
 
-Крыши можно перекрасить по языку, автору, возрасту или "горячести". Последнее - большие файлы, которые часто меняют. Обычно там и живут баги.
+Roofs can be coloured by language, author, age or "heat". The last one highlights large files that change often, which is usually where the bugs live.
 
-Городом можно поделиться: у каждого свой адрес вида `/владелец/репо`.
+Every city has its own address, `/owner/repo`, so you can share it.
 
-## Запуск
+## Running it
 
-Нужны Python 3.12+, Node 20+ и git.
+You need Python 3.12+, Node 20+ and git.
 
 ```bash
 cd frontend
@@ -33,21 +33,21 @@ pip install -e .
 uvicorn repocity.app:app
 ```
 
-Открой http://localhost:8000. Для разработки фронта запусти рядом `npm run dev`.
+Open http://localhost:8000. For frontend work, run `npm run dev` alongside.
 
-Тесты: `pip install -e .[dev] && pytest` в папке `backend`.
+Tests: `pip install -e .[dev] && pytest` in `backend`.
 
-## Как устроено
+## How it works
 
-Бэкенд на FastAPI скачивает репозиторий, берёт из истории до 100 срезов и раскладывает файлы по карте. Код из репозитория не запускается, читаются только объекты git. Каждая сборка идёт в отдельном процессе, две сразу, остальные ждут в очереди. Ход сборки приходит в браузер потоком.
+The FastAPI backend clones the repository, takes up to 100 snapshots of its history and lays the files out on a map. It only reads git objects and never runs the code. Each build is a separate process. Two run at a time, the rest wait in a queue, and progress is streamed to the browser.
 
-Фронтенд на TypeScript и Three.js. Все дома рисуются одним вызовом, а окна, ржавчина и свет считаются в шейдерах, поэтому тысячи файлов не тормозят.
+The frontend is TypeScript and Three.js. All buildings are a single draw call, and windows, rust and lights are computed in shaders, so thousands of files stay smooth.
 
-Деплой на Vercel описан в `vercel.json`: фронт раздаёт CDN, бэкенд живёт в контейнере, потому что ему нужен git. Готовый город хранится час.
+`vercel.json` describes the deployment: the CDN serves the frontend, and the backend runs in a container because it needs git. A finished city is cached for an hour.
 
-## Ограничения
+## Limits
 
-- только публичные репозитории, до 300 МБ и 12 000 файлов
-- 10 новых городов с одного адреса за 10 минут
-- число функций приблизительное, считается регулярками
-- мержи не входят в число коммитов
+- public repositories only, up to 300 MB and 12,000 files
+- 10 new cities per address every 10 minutes
+- function counts are estimates based on regular expressions
+- merges are not included in commit counts

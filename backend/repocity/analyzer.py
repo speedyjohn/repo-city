@@ -1,4 +1,4 @@
-"""Собирает из git-истории описание города, которое рисует фронтенд."""
+"""Turns git history into the city description the frontend draws."""
 
 from bisect import bisect_left
 from collections import Counter, defaultdict
@@ -15,7 +15,7 @@ MAX_SNAPSHOTS = 100
 MAX_FILES = 12_000
 RECENT_COMMITS = 3
 TOP_AUTHORS = 4
-ABSENT = -1  # файла на срезе нет; 0 означает пустой файл
+ABSENT = -1  # no file in this snapshot; 0 means an empty file
 
 Progress = Callable[[str, float], None]
 
@@ -40,7 +40,7 @@ def analyze(repo: Path, name: str, on_progress: Progress = lambda stage, share: 
     on_progress("layout", 0.6)
 
     counts = [definitions.get(last_blob[path], 0) for path in paths]
-    # Под снесённые файлы место остаётся, но меньше, чтобы они не съедали город.
+    # Deleted files keep a smaller lot so they don't take over the city.
     weights = [
         (3 + min(count, 60)) * (1 if path in trees[-1] else 0.4)
         for path, count in zip(paths, counts, strict=True)
@@ -81,7 +81,7 @@ def analyze(repo: Path, name: str, on_progress: Progress = lambda stage, share: 
 
 
 def pick_snapshots(commits: list[Commit], limit: int = MAX_SNAPSHOTS) -> list[Commit]:
-    """Равномерно по числу коммитов, первый и последний входят всегда."""
+    """Evenly spaced by commit count, always including the first and the last one."""
     if len(commits) <= limit:
         return commits
     step = (len(commits) - 1) / (limit - 1)
@@ -89,12 +89,12 @@ def pick_snapshots(commits: list[Commit], limit: int = MAX_SNAPSHOTS) -> list[Co
 
 
 def _snapshot_times(snapshots: list[Commit]) -> list[int]:
-    """Часы у авторов бывают сбиты, поэтому время не даём уменьшаться."""
+    """Author clocks can be wrong, so time is never allowed to go backwards."""
     return list(accumulate((commit.time for commit in snapshots), max))
 
 
 def _line_changes(path: str, trees: list[Tree], lines: dict[str, int]) -> list[int]:
-    """Пары [номер среза, число строк] только в моменты изменений."""
+    """Pairs of [snapshot index, line count], only where the count changes."""
     changes, previous = [], ABSENT
     for i, tree in enumerate(trees):
         current = lines.get(tree.get(path, ""), ABSENT)
@@ -105,7 +105,7 @@ def _line_changes(path: str, trees: list[Tree], lines: dict[str, int]) -> list[i
 
 
 def _collect_activity(commits: list[Commit], paths: list[str], snapshots: list[Commit]) -> dict:
-    """Кто и когда менял каждый файл. Ждёт коммиты от новых к старым."""
+    """Who changed each file and when. Expects commits from newest to oldest."""
     times = _snapshot_times(snapshots)
     file_ids = {path: i for i, path in enumerate(paths)}
     touches: dict[int, Counter] = defaultdict(Counter)

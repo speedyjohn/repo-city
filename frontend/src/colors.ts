@@ -50,7 +50,7 @@ export function paint(city: City, state: CityState, mode: ColorMode): Painting {
   }
 }
 
-/** Цвет закреплён за группой на всю историю, иначе во время проигрывания он бы прыгал. */
+/** A group keeps its colour through the whole history, otherwise it would jump during playback. */
 function paintGroups(state: CityState, groups: string[]): Painting {
   const top = [...countBy(groups)]
     .filter(([name]) => name && name !== "Другое")

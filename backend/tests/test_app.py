@@ -10,7 +10,7 @@ from repocity.builds import BuildQueue, CityCache, RateLimiter
 
 @pytest.fixture
 def client(repo, tmp_path, monkeypatch):
-    """Сервер, у которого вместо скачивания с GitHub лежит локальный репозиторий."""
+    """A server that builds from a local repository instead of cloning from GitHub."""
     repo.commit({"a.py": "1\n"})
     city = tmp_path / "city.json.gz"
     monkeypatch.setattr(
