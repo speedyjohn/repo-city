@@ -14,8 +14,9 @@ export function readRoute(): Route {
   };
 }
 
-export function openRoute(repo: string): void {
-  if (readRoute().repo !== repo) history.pushState(null, "", `/${repo}`);
+/** Без репозитория открывает главную с примером. */
+export function openRoute(repo: string | null): void {
+  if (readRoute().repo !== repo) history.pushState(null, "", `/${repo ?? ""}`);
 }
 
 export function shareLink(city: City, snapshot: number): string {

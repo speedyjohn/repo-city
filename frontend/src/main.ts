@@ -1,4 +1,4 @@
-import { fetchCity, fetchDemo } from "./api";
+import { fetchCity, fetchExample } from "./api";
 import { paint, type ColorMode } from "./colors";
 import { exists, fileName, folderName, stateAt, type City, type CityState } from "./model";
 import { openRoute, readRoute, shareLink } from "./route";
@@ -12,10 +12,6 @@ import { hideProgress, showFailure, startProgress, updateProgress } from "./ui/p
 import { setupRepoForm } from "./ui/repo-form";
 import { Timeline } from "./ui/timeline";
 
-const DEMOS = [
-  { file: "toyzhiri", label: "toyzhiri" },
-  { file: "fastapi", label: "FastAPI" },
-];
 const COLOR_MODES: [ColorMode, string][] = [
   ["language", "Язык"],
   ["author", "Автор"],
@@ -57,17 +53,14 @@ class App {
   async openFromAddress(): Promise<void> {
     const { repo, snapshot } = readRoute();
     if (repo) await this.openRepo(repo, snapshot);
-    else await this.openDemo(DEMOS[0].file);
+    else await this.openExample();
   }
 
   private setupHeader(): void {
-    byId("demos").append(
-      ...DEMOS.map(({ file, label }) => {
-        const button = el("button", { type: "button", onclick: () => void this.openDemo(file, true) }, label);
-        button.dataset.file = file;
-        return button;
-      }),
-    );
+    byId("example").onclick = () => {
+      openRoute(null);
+      void this.openExample();
+    };
     setupRepoForm((repo) => void this.openRepo(repo));
     byId("share").onclick = () => void this.share();
   }
@@ -98,12 +91,11 @@ class App {
     byId("help-close").onclick = () => this.toggleHelp(false);
   }
 
-  private async openDemo(file: string, fromClick = false): Promise<void> {
-    if (fromClick) history.pushState(null, "", "/");
+  private async openExample(): Promise<void> {
     const request = this.newRequest();
     try {
-      const city = await fetchDemo(file);
-      if (!request.signal.aborted) this.setCity(city, null, file);
+      const city = await fetchExample();
+      if (!request.signal.aborted) this.setCity(city, null);
     } catch {
       showFailure("Не получилось загрузить город. Обнови страницу.", hideProgress);
     }
@@ -131,21 +123,15 @@ class App {
     return this.request;
   }
 
-  /** После отмены или ошибки возвращает к прошлому городу, а если его не было, к демо. */
+  /** После отмены или ошибки остаётся прошлый город, а если его не было, открывается пример. */
   private leaveBuild(): void {
     hideProgress();
-    if (this.city) history.replaceState(null, "", this.isDemoOpen() ? "/" : `/${this.city.name}`);
-    else {
-      history.replaceState(null, "", "/");
-      void this.openDemo(DEMOS[0].file);
-    }
+    if (this.city) return;
+    openRoute(null);
+    void this.openExample();
   }
 
-  private isDemoOpen(): boolean {
-    return Boolean(document.querySelector("#demos [aria-pressed=true]"));
-  }
-
-  private setCity(city: City, snapshotSha: string | null, demo?: string): void {
+  private setCity(city: City, snapshotSha: string | null): void {
     hideProgress();
     this.select(null);
     this.city = city;
@@ -163,9 +149,6 @@ class App {
     byId("facts").textContent =
       `${plural(city.totalCommits, "commit")}, ${plural(city.authors.length, "author")}. ` +
       `С ${date(city.snapshots[0].time)} по ${date(city.snapshots[last].time)}`;
-    for (const button of document.querySelectorAll<HTMLButtonElement>("#demos button")) {
-      button.ariaPressed = String(button.dataset.file === demo);
-    }
   }
 
   private show(snapshot: number, instant = false): void {

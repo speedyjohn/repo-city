@@ -211,23 +211,6 @@ input[type="search"],
 #play:hover {
   background: var(--accent-hover);
 }
-#demos {
-  display: flex;
-  gap: 18px;
-}
-#demos button {
-  height: 44px;
-  border-bottom: 2px solid transparent;
-  font-weight: 400;
-  color: var(--muted);
-}
-#demos button:hover {
-  color: var(--ink);
-}
-#demos button[aria-pressed="true"] {
-  color: var(--ink);
-  border-color: var(--accent);
-}
 #share {
   min-width: 92px;
 }
@@ -642,9 +625,10 @@ li + li > .file {
     order: 1;
     flex: 1 1 100%;
   }
-  #demos {
+  #example {
     flex: 1;
     order: 2;
+    text-align: left;
   }
   #share {
     order: 3;

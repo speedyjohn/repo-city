@@ -14,8 +14,8 @@ export function parseRepo(text: string): string | null {
   return match && /[^.]/.test(match[2]) ? `${match[1]}/${match[2]}` : null;
 }
 
-export async function fetchDemo(name: string): Promise<City> {
-  return readJson(await fetch(`/data/${name}.json`));
+export async function fetchExample(): Promise<City> {
+  return readJson(await fetch("/data/fastapi.json"));
 }
 
 /** Берёт готовый город, а если его ещё нет, запускает сборку и сообщает о её ходе. */
