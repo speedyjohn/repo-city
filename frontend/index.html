@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Репозиторий как город</title>
+    <meta
+      name="description"
+      content="Вставь ссылку на GitHub-репозиторий и получи ночной 3D-город: папки стали районами, файлы домами."
+    />
+    <meta property="og:title" content="Репозиторий как город" />
+    <meta property="og:description" content="Ночной 3D-город из любого публичного репозитория на GitHub." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101726'/%3E%3Cpath d='M5 27V14h6v13zm8 0V6h7v21zm9 0V11h5v16z' fill='%234f9dff'/%3E%3Cpath d='M15 9h3v3h-3zm0 6h3v3h-3zm-8 2h2v3H7zm17-3h2v3h-2z' fill='%23ffd99a'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="view"></div>
+    <div id="labels"></div>
+
+    <header id="header">
+      <div id="title">
+        <h1 id="name">Репозиторий как город</h1>
+        <p id="facts">Папки стали районами, файлы домами.</p>
+      </div>
+      <form id="open" autocomplete="off" novalidate>
+        <label class="visually-hidden" for="repo">Ссылка на публичный репозиторий</label>
+        <input id="repo" name="repo" inputmode="url" placeholder="Вставь ссылку на GitHub" required />
+        <button type="submit">Построить</button>
+      </form>
+      <nav id="demos" aria-label="Готовые города"></nav>
+      <button id="share" class="quiet" type="button">Поделиться</button>
+      <button id="help-toggle" class="quiet" type="button" aria-expanded="false" aria-controls="help">
+        Как читать
+      </button>
+    </header>
+
+    <aside id="side">
+      <div id="find">
+        <label class="visually-hidden" for="search">Найти файл</label>
+        <input id="search" name="search" type="search" placeholder="Найти файл" autocomplete="off" />
+        <ul id="found"></ul>
+      </div>
+      <p class="caption" id="modes-caption">Цвет крыш</p>
+      <div id="modes" class="choices" role="radiogroup" aria-labelledby="modes-caption"></div>
+      <ul id="legend"></ul>
+      <div id="hottest" hidden>
+        <p class="caption">Где чаще всего болит</p>
+        <ol id="hottest-list"></ol>
+      </div>
+    </aside>
+
+    <section id="help" class="sheet" hidden>
+      <button id="help-close" class="close" type="button" aria-label="Закрыть">×</button>
+      <h2>Как читать город</h2>
+      <p class="caption" id="graphics-caption">Графика</p>
+      <div id="graphics" class="choices" role="radiogroup" aria-labelledby="graphics-caption"></div>
+      <dl>
+        <dt>Высота</dt>
+        <dd>Строки. Дом вдвое выше значит примерно вчетверо больше строк.</dd>
+        <dt>Площадь</dt>
+        <dd>Функции и классы вместе, у Markdown заголовки.</dd>
+        <dt>Свет в окнах</dt>
+        <dd>Чем недавнее меняли файл, тем больше окон горит. Через полгода остаётся около четверти.</dd>
+        <dt>Ржавчина</dt>
+        <dd>Файл не трогали больше полугода, за два года он ржавеет полностью.</dd>
+        <dt>Краны</dt>
+        <dd>До пяти файлов с наибольшим числом коммитов за 90 дней.</dd>
+        <dt>Машины</dt>
+        <dd>Одна на каждую правку файла за 90 дней, но не больше 700.</dd>
+        <dt>Пустой участок</dt>
+        <dd>Файла ещё нет или его уже удалили.</dd>
+        <dt>Управление</dt>
+        <dd>
+          Тяни, чтобы вращать, правой кнопкой сдвигай, колесом приближай. WASD летает, Q и E меняют высоту.
+        </dd>
+      </dl>
+    </section>
+
+    <section id="card" class="sheet" aria-live="polite" hidden></section>
+
+    <footer id="time">
+      <button id="play" type="button" aria-label="Проиграть историю">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+      <div id="moment"><strong id="date"></strong><span id="message"></span></div>
+      <div id="skyline">
+        <div id="bars" aria-hidden="true"></div>
+        <input id="slider" type="range" min="0" value="0" step="1" aria-label="Момент истории" />
+      </div>
+      <p id="totals"></p>
+      <button id="overview" class="quiet" type="button">Весь город</button>
+    </footer>
+
+    <div id="tooltip" hidden></div>
+
+    <div id="progress" role="status" hidden>
+      <div>
+        <h2 id="progress-title"></h2>
+        <p id="progress-note"></p>
+        <div id="progress-track"><div id="progress-bar"></div></div>
+        <ol id="progress-steps"></ol>
+        <button id="progress-action" type="button"></button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
