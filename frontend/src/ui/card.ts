@@ -1,6 +1,8 @@
+import { groupLabel } from "../colors";
+import { text, type Word } from "../i18n";
 import { exists, fileName, type City, type CityFile, type CityState } from "../model";
 import { byId, el } from "./dom";
-import { date, number, plural, wordFor, type Word } from "./format";
+import { date, number, plural, wordFor } from "./format";
 
 const card = byId("card");
 
@@ -8,7 +10,7 @@ export function showCard(city: City, state: CityState, index: number, onClose: (
   const file = city.files[index];
   card.hidden = false;
   card.replaceChildren(
-    el("button", { className: "close", type: "button", ariaLabel: "Закрыть", onclick: onClose }, "×"),
+    el("button", { className: "close", type: "button", ariaLabel: text.close, onclick: onClose }, "×"),
     el("h2", {}, fileName(file.path)),
     el("p", { className: "path" }, file.path),
     el(
@@ -20,13 +22,13 @@ export function showCard(city: City, state: CityState, index: number, onClose: (
     ),
     el("p", {}, describe(file, state, index)),
     ...section(
-      "Авторы за всё время",
+      text.allTimeAuthors,
       file.authors.map(([author, commits]) =>
         el("li", {}, `${city.authors[author]}: ${plural(commits, "commit")}`),
       ),
     ),
     ...section(
-      "Последние коммиты",
+      text.latestCommits,
       file.commits.map((id) => {
         const { sha, time, author, message } = city.commits[id];
         const link = external(`https://github.com/${city.name}/commit/${sha}`, message || sha);
@@ -37,7 +39,7 @@ export function showCard(city: City, state: CityState, index: number, onClose: (
   if (file.lines.at(-1)! >= 0) {
     const path = file.path.split("/").map(encodeURIComponent).join("/");
     const url = `https://github.com/${city.name}/blob/${city.head}/${path}`;
-    card.append(el("h3", {}, external(url, "Открыть файл на GitHub")));
+    card.append(el("h3", {}, external(url, text.openOnGitHub)));
   }
 }
 
@@ -46,9 +48,9 @@ export function hideCard(): void {
 }
 
 function describe(file: CityFile, state: CityState, index: number): string {
-  if (!exists(state, index)) return "На эту дату файла в проекте нет.";
+  if (!exists(state, index)) return text.absent;
   const days = Math.round(state.idleDays[index]);
-  return `${file.lang}. ${days ? `Не меняли ${plural(days, "day")}.` : "Меняли в этот день."}`;
+  return `${groupLabel(file.lang)}. ${days ? text.unchanged(plural(days, "day")) : text.changedToday}`;
 }
 
 const figure = (value: number, word: Word) =>

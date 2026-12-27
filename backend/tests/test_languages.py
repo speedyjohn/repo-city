@@ -5,7 +5,7 @@ from repocity.languages import count_definitions, is_junk, language
 
 @pytest.mark.parametrize(
     ("path", "expected"),
-    [("a/b.py", "Python"), ("App.TSX", "TypeScript"), ("Dockerfile", "Shell"), ("LICENSE", "Другое")],
+    [("a/b.py", "Python"), ("App.TSX", "TypeScript"), ("Dockerfile", "Shell"), ("LICENSE", "Other")],
 )
 def test_language(path, expected):
     assert language(path) == expected

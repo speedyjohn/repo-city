@@ -4,7 +4,7 @@ Paste a link to a GitHub repository and see it as a 3D city at night. Folders ar
 
 ![FastAPI growing over time](docs/timelapse.gif)
 
-Try it: https://repo-city-chi.vercel.app (the interface is in Russian)
+Try it: https://repo-city-chi.vercel.app (in English and Russian)
 
 ## How to read it
 
@@ -15,7 +15,7 @@ Try it: https://repo-city-chi.vercel.app (the interface is in Russian)
 - **Cranes** - files that change the most right now
 - **Empty lots** - files that don't exist yet or were deleted
 
-Roofs can be coloured by language, author, age or "heat". The last one highlights large files that change often, which is usually where the bugs live.
+Roofs can be coloured by language, author, age or hotspots. The last one highlights large files that change often, which is usually where the bugs live.
 
 Every city has its own address, `/owner/repo`, so you can share it.
 

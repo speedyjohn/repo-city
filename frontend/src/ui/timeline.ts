@@ -1,3 +1,4 @@
+import { text } from "../i18n";
 import type { City } from "../model";
 import { byId, el } from "./dom";
 import { date, plural } from "./format";
@@ -44,6 +45,7 @@ export class Timeline {
     [...this.bars.children].forEach((bar, i) => {
       bar.className = i < snapshot ? "past" : i === snapshot ? "now" : "";
     });
+    this.updateButton();
     byId("date").textContent = date(time);
     byId("message").textContent = message;
     byId("totals").textContent = `${plural(files, "building")}, ${plural(lines, "line")}`;
@@ -56,17 +58,17 @@ export class Timeline {
       if (this.current >= this.last) this.stop();
       else this.onMove(this.current + 1);
     }, step);
-    this.setButton("Остановить", PAUSE);
+    this.updateButton();
   }
 
   private stop(): void {
     clearInterval(this.timer);
     this.timer = 0;
-    this.setButton("Проиграть историю", PLAY);
+    this.updateButton();
   }
 
-  private setButton(label: string, icon: string): void {
-    this.button.setAttribute("aria-label", label);
-    this.button.querySelector("path")!.setAttribute("d", icon);
+  private updateButton(): void {
+    this.button.setAttribute("aria-label", this.timer ? text.pause : text.play);
+    this.button.querySelector("path")!.setAttribute("d", this.timer ? PAUSE : PLAY);
   }
 }

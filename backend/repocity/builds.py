@@ -11,6 +11,8 @@ from collections import OrderedDict, defaultdict, deque
 from collections.abc import AsyncIterator
 from pathlib import Path
 
+from .errors import ErrorCode
+
 PARALLEL_BUILDS = 2
 MAX_WAITING = 20
 BUILD_SECONDS = 270  # Vercel drops a request after 300 seconds
@@ -121,7 +123,7 @@ class BuildQueue:
                 async with asyncio.timeout(BUILD_SECONDS):
                     final = await self._build(job)
         except TimeoutError:
-            final = {"error": "Не успели построить город за отведённое время, история слишком большая."}
+            final = {"error": ErrorCode.BUILD_TIMEOUT}
         finally:
             self._stop_waiting(job)
             if self._jobs.get(key) is job:
@@ -144,7 +146,7 @@ class BuildQueue:
                         return event
                     job.update(event)
                 if await process.wait():
-                    return {"error": "Сборка неожиданно прервалась. Попробуй ещё раз."}
+                    return {"error": ErrorCode.BUILD_CRASHED}
             finally:
                 await _kill_group(process)
             self._cache.put(job.repo, target.read_bytes())

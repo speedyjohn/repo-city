@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from .errors import RepoCityError
+from .errors import ErrorCode, RepoCityError
 
 MAX_REPO_MB = 300
 MAX_CLONE_SECONDS = 150
@@ -29,7 +29,7 @@ def parse_repo(link: str) -> str:
     """Returns owner/name, or raises if the text is not a repository link."""
     match = _REPO.fullmatch(re.split(r"[?#]", link.strip(), maxsplit=1)[0].rstrip("/"))
     if not match or not match["name"].strip("."):
-        raise RepoCityError("Нужна ссылка вида https://github.com/владелец/репозиторий.")
+        raise RepoCityError(ErrorCode.INVALID_LINK)
     return f"{match['owner']}/{match['name']}"
 
 
@@ -41,7 +41,7 @@ def clone(repo: str, target: Path, on_progress: Callable[[float], None]) -> None
         stderr=subprocess.PIPE,
         env=_ENV,
     )
-    stopped: list[str] = []
+    stopped: list[ErrorCode] = []
     guard = threading.Thread(target=_stop_if_too_big, args=(process, target, stopped), daemon=True)
     guard.start()
 
@@ -59,13 +59,13 @@ def clone(repo: str, target: Path, on_progress: Callable[[float], None]) -> None
         raise RepoCityError(_explain(log))
 
 
-def _stop_if_too_big(process: subprocess.Popen, target: Path, stopped: list[str]) -> None:
+def _stop_if_too_big(process: subprocess.Popen, target: Path, stopped: list[ErrorCode]) -> None:
     deadline = time.monotonic() + MAX_CLONE_SECONDS
     while process.poll() is None:
         if time.monotonic() > deadline:
-            stopped.append("Репозиторий скачивается слишком долго.")
+            stopped.append(ErrorCode.CLONE_TOO_SLOW)
         elif _size_mb(target) > MAX_REPO_MB:
-            stopped.append(f"Репозиторий больше {MAX_REPO_MB} МБ, такой пока не построить.")
+            stopped.append(ErrorCode.REPO_TOO_BIG)
         if stopped:
             process.kill()
             return
@@ -83,7 +83,7 @@ def _size_mb(folder: Path) -> float:
     return total / 1e6
 
 
-def _explain(log: bytes) -> str:
+def _explain(log: bytes) -> ErrorCode:
     if b"not found" in log or b"could not read" in log or b"Authentication failed" in log:
-        return "Репозиторий не найден или он приватный."
-    return "Не получилось скачать репозиторий. Попробуй ещё раз чуть позже."
+        return ErrorCode.NOT_FOUND
+    return ErrorCode.CLONE_FAILED

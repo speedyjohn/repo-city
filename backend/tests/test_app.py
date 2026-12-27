@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from repocity import app as web
 from repocity import worker
 from repocity.builds import BuildQueue, CityCache, RateLimiter
+from repocity.errors import ErrorCode
 
 
 @pytest.fixture
@@ -22,7 +23,7 @@ def client(repo, tmp_path, monkeypatch):
         async def _build(self, job):
             job.update({"stage": "clone", "percent": 50})
             if job.repo == "o/broken":
-                return {"error": "Репозиторий не найден или он приватный."}
+                return {"error": ErrorCode.NOT_FOUND}
             cache.put(job.repo, city.read_bytes())
             return {"ready": True}
 
@@ -53,7 +54,7 @@ def test_missing_city_is_not_cached(client):
 
 
 def test_build_error_reaches_the_user(client):
-    assert "приватный" in last_line(client.get("/api/build/o/broken"))["error"]
+    assert last_line(client.get("/api/build/o/broken")) == {"error": "not_found"}
 
 
 def test_bad_link(client):

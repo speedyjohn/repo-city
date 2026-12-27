@@ -16,7 +16,7 @@ class FakeRepo:
         path.mkdir()
         self.git("init", "-q", "-b", "main")
 
-    def git(self, *args: str, author: str = "Аня") -> None:
+    def git(self, *args: str, author: str = "Ann") -> None:
         date = f"{self.clock} +0000"
         env = os.environ | {
             "GIT_AUTHOR_NAME": author,
@@ -29,7 +29,7 @@ class FakeRepo:
         }
         subprocess.run(["git", "-C", self.path, *args], check=True, capture_output=True, env=env)
 
-    def commit(self, files: dict[str, str | bytes | None], author: str = "Аня") -> None:
+    def commit(self, files: dict[str, str | bytes | None], author: str = "Ann") -> None:
         """None instead of content deletes the file."""
         for name, content in files.items():
             file = self.path / name
@@ -40,7 +40,7 @@ class FakeRepo:
             file.write_bytes(content if isinstance(content, bytes) else content.encode())
         self.clock += DAY
         self.git("add", "-A")
-        self.git("commit", "-q", "-m", "правка", author=author)
+        self.git("commit", "-q", "-m", "change", author=author)
 
 
 @pytest.fixture

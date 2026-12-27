@@ -6,7 +6,7 @@ from collections.abc import Callable
 from itertools import accumulate, chain
 from pathlib import Path
 
-from .errors import RepoCityError
+from .errors import ErrorCode, RepoCityError
 from .history import Commit, Tree, measure_blobs, read_commits, read_main_branch, read_trees
 from .languages import language
 from .layout import layout
@@ -27,12 +27,12 @@ def analyze(repo: Path, name: str, on_progress: Progress = lambda stage, share: 
 
     last_blob = dict(chain.from_iterable(tree.items() for tree in trees))
     if len(last_blob) > MAX_FILES:
-        raise RepoCityError(f"Слишком большой репозиторий: {len(last_blob)} файлов при пределе {MAX_FILES}.")
+        raise RepoCityError(ErrorCode.TOO_MANY_FILES)
     blobs = sorted({blob for tree in trees for blob in tree.values()})
     lines, definitions = measure_blobs(repo, blobs, {blob: path for path, blob in last_blob.items()})
     paths = sorted(path for path, blob in last_blob.items() if blob in lines)
     if not paths:
-        raise RepoCityError("В репозитории нет текстовых файлов, город строить не из чего.")
+        raise RepoCityError(ErrorCode.NO_TEXT_FILES)
 
     on_progress("layout", 0)
     commits = read_commits(repo)

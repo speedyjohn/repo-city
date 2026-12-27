@@ -192,7 +192,7 @@ function createRenderer(): THREE.WebGLRenderer {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.domElement.tabIndex = 0;
-  renderer.domElement.setAttribute("aria-label", "3D-город из файлов репозитория");
+  renderer.domElement.setAttribute("data-i18n-aria-label", "scene");
   return renderer;
 }
 

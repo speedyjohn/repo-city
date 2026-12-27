@@ -2,7 +2,7 @@
 
 import re
 
-OTHER = "Другое"
+OTHER = "Other"
 
 EXTENSIONS = {
     "py": "Python",
@@ -41,15 +41,15 @@ EXTENSIONS = {
     "sql": "SQL",
     "sh": "Shell",
     "bash": "Shell",
-    "json": "Конфиги",
-    "yml": "Конфиги",
-    "yaml": "Конфиги",
-    "toml": "Конфиги",
-    "xml": "Конфиги",
-    "ini": "Конфиги",
-    "cfg": "Конфиги",
-    "env": "Конфиги",
-    "properties": "Конфиги",
+    "json": "Config",
+    "yml": "Config",
+    "yaml": "Config",
+    "toml": "Config",
+    "xml": "Config",
+    "ini": "Config",
+    "cfg": "Config",
+    "env": "Config",
+    "properties": "Config",
 }
 
 JUNK_DIRS = {

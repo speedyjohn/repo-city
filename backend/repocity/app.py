@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 
 from .builds import CACHE_SECONDS, BuildQueue, CityCache, Job, QueueFull, RateLimiter
-from .errors import RepoCityError
+from .errors import ErrorCode, RepoCityError
 from .source import parse_repo
 
 FRONTEND = Path(__file__).parents[2] / "frontend" / "dist"
@@ -24,7 +24,7 @@ async def get_city(repo: str) -> Response:
     """A finished city. If there is none yet, the frontend asks /api/build for it."""
     city = cache.get(_parse(repo))
     if city is None:
-        raise HTTPException(404, "Этот город ещё не построен.", {"Cache-Control": "no-store"})
+        raise HTTPException(404, ErrorCode.NOT_BUILT, {"Cache-Control": "no-store"})
     headers = {
         "Content-Encoding": "gzip",
         "Cache-Control": "public, max-age=0, must-revalidate",
@@ -38,11 +38,11 @@ async def build_city(repo: str, request: Request) -> StreamingResponse:
     """Build progress as JSON lines. The last line holds the city or an error."""
     name = _parse(repo)
     if not limiter.allow(_address(request)):
-        raise HTTPException(429, "Слишком много городов подряд. Подожди 10 минут и попробуй снова.")
+        raise HTTPException(429, ErrorCode.RATE_LIMITED)
     try:
         job = queue.join(name)
     except QueueFull:
-        raise HTTPException(503, "Очередь на строительство заполнена. Попробуй через пару минут.") from None
+        raise HTTPException(503, ErrorCode.QUEUE_FULL) from None
     headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
     return StreamingResponse(_stream(job), media_type="application/x-ndjson", headers=headers)
 
@@ -62,7 +62,7 @@ def _parse(repo: str) -> str:
     try:
         return parse_repo(repo)
     except RepoCityError as error:
-        raise HTTPException(422, str(error)) from error
+        raise HTTPException(422, error.code) from error
 
 
 def _address(request: Request) -> str:

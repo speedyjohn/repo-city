@@ -1,3 +1,4 @@
+import { text, type ErrorKey } from "./i18n";
 import type { City } from "./model";
 
 export type BuildEvent =
@@ -6,6 +7,16 @@ type BuildResult = { city: City } | { error: string };
 
 const REPO =
   /^(?:(?:https?:\/+)?(?:www\.)?github\.com\/)?([a-z\d](?:[a-z\d-]*[a-z\d])?)\/([\w.-]+?)(?:\.git)?(?:\/.*)?$/i;
+
+export class CityError extends Error {
+  readonly key: ErrorKey;
+
+  constructor(code: unknown) {
+    const key = typeof code === "string" && code in text.errors ? (code as ErrorKey) : "unknown";
+    super(key);
+    this.key = key;
+  }
+}
 
 /** Extracts owner/name from any GitHub link. */
 export function parseRepo(text: string): string | null {
@@ -32,16 +43,16 @@ export async function fetchCity(
   for await (const line of readLines(build.body)) {
     const event = JSON.parse(line) as BuildEvent | BuildResult;
     if ("city" in event) return event.city;
-    if ("error" in event) throw new Error(event.error);
+    if ("error" in event) throw new CityError(event.error);
     onEvent(event);
   }
-  throw new Error("Соединение оборвалось. Попробуй ещё раз.");
+  throw new CityError("disconnected");
 }
 
 async function readJson(response: Response): Promise<City> {
   if (response.ok) return response.json();
   const body = await response.json().catch(() => null);
-  throw new Error(body?.detail ?? `Сервер ответил ошибкой ${response.status}.`);
+  throw new CityError(body?.detail);
 }
 
 async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {

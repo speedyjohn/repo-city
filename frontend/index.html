@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Репозиторий как город</title>
+    <title>Repo City</title>
     <meta
       name="description"
-      content="Вставь ссылку на GitHub-репозиторий и получи ночной 3D-город: папки стали районами, файлы домами."
+      data-i18n-content="description"
+      content="Paste a link to a GitHub repository and see it as a 3D city at night: folders are districts, files are buildings."
     />
-    <meta property="og:title" content="Репозиторий как город" />
-    <meta property="og:description" content="Ночной 3D-город из любого публичного репозитория на GitHub." />
+    <meta property="og:title" content="Repo City" />
+    <meta property="og:description" content="Any public GitHub repository as a 3D city at night." />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101726'/%3E%3Cpath d='M5 27V14h6v13zm8 0V6h7v21zm9 0V11h5v16z' fill='%234f9dff'/%3E%3Cpath d='M15 9h3v3h-3zm0 6h3v3h-3zm-8 2h2v3H7zm17-3h2v3h-2z' fill='%23ffd99a'/%3E%3C/svg%3E"
@@ -21,59 +22,72 @@
 
     <header id="header">
       <div id="title">
-        <h1 id="name">Репозиторий как город</h1>
-        <p id="facts">Папки стали районами, файлы домами.</p>
+        <h1 id="name">Repo City</h1>
+        <p id="facts"></p>
       </div>
       <form id="open" autocomplete="off" novalidate>
-        <label class="visually-hidden" for="repo">Ссылка на публичный репозиторий</label>
-        <input id="repo" name="repo" inputmode="url" placeholder="Вставь ссылку на GitHub" required />
-        <button type="submit">Построить</button>
+        <label class="visually-hidden" for="repo" data-i18n="repoLabel">Link to a public repository</label>
+        <input id="repo" name="repo" inputmode="url" data-i18n-placeholder="repoPlaceholder" required />
+        <button type="submit" data-i18n="build">Build</button>
       </form>
-      <button id="example" class="quiet" type="button">Пример: FastAPI</button>
-      <button id="share" class="quiet" type="button">Поделиться</button>
-      <button id="help-toggle" class="quiet" type="button" aria-expanded="false" aria-controls="help">
-        Как читать
+      <button id="example" class="quiet" type="button" data-i18n="example">Example: FastAPI</button>
+      <button id="share" class="quiet" type="button" data-i18n="share">Share</button>
+      <button id="language" class="quiet" type="button" data-i18n="otherLanguage"></button>
+      <button
+        id="help-toggle"
+        class="quiet"
+        type="button"
+        aria-expanded="false"
+        aria-controls="help"
+        data-i18n="help"
+      >
+        How to read it
       </button>
     </header>
 
     <aside id="side">
       <div id="find">
-        <label class="visually-hidden" for="search">Найти файл</label>
-        <input id="search" name="search" type="search" placeholder="Найти файл" autocomplete="off" />
+        <label class="visually-hidden" for="search" data-i18n="findFile">Find a file</label>
+        <input id="search" name="search" type="search" data-i18n-placeholder="findFile" autocomplete="off" />
         <ul id="found"></ul>
       </div>
-      <p class="caption" id="modes-caption">Цвет крыш</p>
+      <p class="caption" id="modes-caption" data-i18n="roofColor">Roof colour</p>
       <div id="modes" class="choices" role="radiogroup" aria-labelledby="modes-caption"></div>
       <ul id="legend"></ul>
       <div id="hottest" hidden>
-        <p class="caption">Где чаще всего болит</p>
+        <p class="caption" data-i18n="hottest">Where it hurts most</p>
         <ol id="hottest-list"></ol>
       </div>
     </aside>
 
     <section id="help" class="sheet" hidden>
-      <button id="help-close" class="close" type="button" aria-label="Закрыть">×</button>
-      <h2>Как читать город</h2>
-      <p class="caption" id="graphics-caption">Графика</p>
+      <button id="help-close" class="close" type="button" data-i18n-aria-label="close">×</button>
+      <h2 data-i18n="help">How to read it</h2>
+      <p class="caption" id="graphics-caption" data-i18n="graphics">Graphics</p>
       <div id="graphics" class="choices" role="radiogroup" aria-labelledby="graphics-caption"></div>
       <dl>
-        <dt>Высота</dt>
-        <dd>Строки. Дом вдвое выше значит примерно вчетверо больше строк.</dd>
-        <dt>Площадь</dt>
-        <dd>Функции и классы вместе, у Markdown заголовки.</dd>
-        <dt>Свет в окнах</dt>
-        <dd>Чем недавнее меняли файл, тем больше окон горит. Через полгода остаётся около четверти.</dd>
-        <dt>Ржавчина</dt>
-        <dd>Файл не трогали больше полугода, за два года он ржавеет полностью.</dd>
-        <dt>Краны</dt>
-        <dd>До пяти файлов с наибольшим числом коммитов за 90 дней.</dd>
-        <dt>Машины</dt>
-        <dd>Одна на каждую правку файла за 90 дней, но не больше 700.</dd>
-        <dt>Пустой участок</dt>
-        <dd>Файла ещё нет или его уже удалили.</dd>
-        <dt>Управление</dt>
-        <dd>
-          Тяни, чтобы вращать, правой кнопкой сдвигай, колесом приближай. WASD летает, Q и E меняют высоту.
+        <dt data-i18n="heightTerm">Height</dt>
+        <dd data-i18n="heightText">Lines. A building twice as tall has about four times as many.</dd>
+        <dt data-i18n="footprintTerm">Footprint</dt>
+        <dd data-i18n="footprintText">Functions and classes together, headings for Markdown.</dd>
+        <dt data-i18n="windowsTerm">Lit windows</dt>
+        <dd data-i18n="windowsText">
+          The more recently a file was changed, the more windows are lit. After six months about a quarter
+          remain.
+        </dd>
+        <dt data-i18n="rustTerm">Rust</dt>
+        <dd data-i18n="rustText">
+          The file hasn't been touched for over six months. It rusts through in two years.
+        </dd>
+        <dt data-i18n="cranesTerm">Cranes</dt>
+        <dd data-i18n="cranesText">Up to five files with the most commits in the last 90 days.</dd>
+        <dt data-i18n="carsTerm">Cars</dt>
+        <dd data-i18n="carsText">One for every file change in the last 90 days, up to 700.</dd>
+        <dt data-i18n="lotsTerm">Empty lot</dt>
+        <dd data-i18n="lotsText">The file doesn't exist yet or has been deleted.</dd>
+        <dt data-i18n="controlsTerm">Controls</dt>
+        <dd data-i18n="controlsText">
+          Drag to rotate, right-drag to pan, scroll to zoom. WASD flies, Q and E change height.
         </dd>
       </dl>
     </section>
@@ -81,16 +95,16 @@
     <section id="card" class="sheet" aria-live="polite" hidden></section>
 
     <footer id="time">
-      <button id="play" type="button" aria-label="Проиграть историю">
+      <button id="play" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
       </button>
       <div id="moment"><strong id="date"></strong><span id="message"></span></div>
       <div id="skyline">
         <div id="bars" aria-hidden="true"></div>
-        <input id="slider" type="range" min="0" value="0" step="1" aria-label="Момент истории" />
+        <input id="slider" type="range" min="0" value="0" step="1" data-i18n-aria-label="timeline" />
       </div>
       <p id="totals"></p>
-      <button id="overview" class="quiet" type="button">Весь город</button>
+      <button id="overview" class="quiet" type="button" data-i18n="wholeCity">Whole city</button>
     </footer>
 
     <div id="tooltip" hidden></div>

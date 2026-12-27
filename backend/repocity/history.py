@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .errors import RepoCityError
+from .errors import ErrorCode, RepoCityError
 from .languages import count_definitions, is_junk, language
 
 MAX_BLOB_BYTES = 1_000_000
@@ -43,7 +43,7 @@ class Renames:
 def git(repo: Path, *args: str, stdin: bytes | None = None) -> bytes:
     result = subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True)
     if result.returncode:
-        raise RepoCityError("Не получилось прочитать историю репозитория.")
+        raise RepoCityError(ErrorCode.UNREADABLE_HISTORY)
     return result.stdout
 
 

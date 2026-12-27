@@ -37,7 +37,7 @@ def main() -> None:
     try:
         build(repo, Path(target))
     except RepoCityError as error:
-        report(error=str(error))
+        report(error=error.code)
         sys.exit(1)
 
 

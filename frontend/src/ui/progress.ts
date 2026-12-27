@@ -1,12 +1,15 @@
 import type { BuildEvent } from "../api";
+import { text, type ErrorKey } from "../i18n";
 import { byId, el } from "./dom";
 
-const STAGES: Record<Exclude<BuildEvent["stage"], "queue">, { label: string; from: number; to: number }> = {
-  clone: { label: "Скачиваем историю", from: 0, to: 0.45 },
-  read: { label: "Читаем прошлое файлов", from: 0.45, to: 0.85 },
-  layout: { label: "Размечаем улицы", from: 0.85, to: 1 },
+type Stage = Exclude<BuildEvent["stage"], "queue">;
+
+const STAGES: Stage[] = ["clone", "read", "layout"];
+const SHARES: Record<Stage, [from: number, to: number]> = {
+  clone: [0, 0.45],
+  read: [0.45, 0.85],
+  layout: [0.85, 1],
 };
-type Stage = keyof typeof STAGES;
 
 const panel = byId("progress");
 const title = byId("progress-title");
@@ -16,29 +19,30 @@ const steps = byId("progress-steps");
 const action = byId<HTMLButtonElement>("progress-action");
 
 export function startProgress(repo: string, onCancel: () => void): void {
-  open(`Строим ${repo}`, "Отменить", onCancel);
-  note.textContent = "Отправляем бригаду.";
-  steps.replaceChildren(...Object.values(STAGES).map(({ label }) => el("li", {}, label)));
+  open(text.building(repo), text.cancel, onCancel);
+  note.textContent = text.starting;
+  steps.replaceChildren(...STAGES.map((stage) => el("li", {}, text.stages[stage])));
   bar.style.transform = "scaleX(0)";
 }
 
 export function updateProgress(event: BuildEvent): void {
   if (event.stage === "queue") {
-    note.textContent = event.position ? `В очереди, впереди ещё ${event.position}.` : "Следующий в очереди.";
+    note.textContent = event.position ? text.queue(event.position) : text.nextInQueue;
     return;
   }
-  const { label, from, to } = STAGES[event.stage];
-  note.textContent = `${label}: ${event.percent}%`;
+  const [from, to] = SHARES[event.stage];
+  note.textContent = `${text.stages[event.stage]}: ${event.percent}%`;
   bar.style.transform = `scaleX(${from + ((to - from) * event.percent) / 100})`;
-  const current = (Object.keys(STAGES) as Stage[]).indexOf(event.stage);
+  const current = STAGES.indexOf(event.stage);
   [...steps.children].forEach((step, i) => {
     step.className = i < current ? "done" : i === current ? "active" : "";
   });
 }
 
-export function showFailure(message: string, onClose: () => void): void {
-  open("Не построили", "Понятно", onClose);
-  note.textContent = message;
+export function showFailure(error: ErrorKey, onClose: () => void): void {
+  open(text.buildFailed, text.ok, onClose);
+  panel.classList.add("failed");
+  note.textContent = text.errors[error];
   steps.replaceChildren();
 }
 
@@ -48,7 +52,7 @@ export function hideProgress(): void {
 
 function open(heading: string, button: string, onClick: () => void): void {
   panel.hidden = false;
-  panel.classList.toggle("failed", button === "Понятно");
+  panel.classList.remove("failed");
   title.textContent = heading;
   action.textContent = button;
   action.onclick = onClick;

@@ -51,7 +51,8 @@ class SoftBloomPass extends UnrealBloomPass {
   /** A single NaN or infinite pixel would blur across half of the screen. */
   private guardInput(): void {
     const material = this.materialHighPassFilter;
-    if (!material.fragmentShader.includes(READ_PIXEL)) throw new Error("Шейдер UnrealBloomPass изменился");
+    if (!material.fragmentShader.includes(READ_PIXEL))
+      throw new Error("The UnrealBloomPass shader has changed");
     material.fragmentShader = material.fragmentShader
       .replace(
         "void main() {",

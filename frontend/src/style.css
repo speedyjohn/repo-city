@@ -626,12 +626,15 @@ li + li > .file {
     flex: 1 1 100%;
   }
   #example {
-    flex: 1;
-    order: 2;
-    text-align: left;
+    display: none;
   }
   #share {
+    flex: 1;
     order: 3;
+    text-align: left;
+  }
+  #language {
+    order: 5;
   }
   #help-toggle {
     order: 4;

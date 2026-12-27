@@ -1,5 +1,6 @@
-import { fetchCity, fetchExample } from "./api";
+import { CityError, fetchCity, fetchExample } from "./api";
 import { paint, type ColorMode } from "./colors";
+import { language, setLanguage, text, translatePage, type ErrorKey } from "./i18n";
 import { exists, fileName, folderName, stateAt, type City, type CityState } from "./model";
 import { openRoute, readRoute, shareLink } from "./route";
 import { CityScene } from "./scene/scene";
@@ -13,15 +14,15 @@ import { setupRepoForm } from "./ui/repo-form";
 import { Timeline } from "./ui/timeline";
 
 const COLOR_MODES: [ColorMode, string][] = [
-  ["language", "Язык"],
-  ["author", "Автор"],
-  ["age", "Возраст"],
-  ["heat", "Горячее"],
+  ["language", "byLanguage"],
+  ["author", "byAuthor"],
+  ["age", "byAge"],
+  ["heat", "byHeat"],
 ];
 const GRAPHICS: [Graphics, string][] = [
-  ["auto", "Авто"],
-  ["high", "Красиво"],
-  ["fast", "Быстро"],
+  ["auto", "auto"],
+  ["high", "high"],
+  ["fast", "fast"],
 ];
 const GRAPHICS_KEY = "repo-city-graphics";
 const FOUND_FILES = 6;
@@ -42,6 +43,7 @@ class App {
     this.scene.onHover = (file, x, y) => this.showTooltip(file, x, y);
     this.setupPanels();
     this.setupHeader();
+    this.translate();
     window.addEventListener("popstate", () => void this.openFromAddress());
     window.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
@@ -63,6 +65,10 @@ class App {
     };
     setupRepoForm((repo) => void this.openRepo(repo));
     byId("share").onclick = () => void this.share();
+    byId("language").onclick = () => {
+      setLanguage(language === "en" ? "ru" : "en");
+      this.translate();
+    };
   }
 
   private setupPanels(): void {
@@ -97,7 +103,7 @@ class App {
       const city = await fetchExample();
       if (!request.signal.aborted) this.setCity(city, null);
     } catch {
-      showFailure("Не получилось загрузить город. Обнови страницу.", hideProgress);
+      showFailure("example_failed", hideProgress);
     }
   }
 
@@ -112,7 +118,7 @@ class App {
       const isLatest = this.request === request;
       if (!isLatest) return;
       if (request.signal.aborted) this.leaveBuild();
-      else showFailure(messageOf(error), () => this.leaveBuild());
+      else showFailure(errorKeyOf(error), () => this.leaveBuild());
     }
   }
 
@@ -144,11 +150,24 @@ class App {
     this.show(requested < 0 ? last : requested, true);
     this.showFound();
 
-    document.title = `${city.name} как город`;
-    byId("name").textContent = city.name;
+    this.showTitle();
+  }
+
+  private showTitle(): void {
+    if (!this.city) return;
+    const { name, totalCommits, authors, snapshots } = this.city;
+    const period = text.period(date(snapshots[0].time), date(snapshots.at(-1)!.time));
+    document.title = text.title(name);
+    byId("name").textContent = name;
     byId("facts").textContent =
-      `${plural(city.totalCommits, "commit")}, ${plural(city.authors.length, "author")}. ` +
-      `С ${date(city.snapshots[0].time)} по ${date(city.snapshots[last].time)}`;
+      `${plural(totalCommits, "commit")}, ${plural(authors.length, "author")}. ${period}`;
+  }
+
+  private translate(): void {
+    translatePage();
+    this.showTitle();
+    this.show(this.snapshot);
+    this.showFound();
   }
 
   private show(snapshot: number, instant = false): void {
@@ -190,10 +209,8 @@ class App {
       .filter((file) => exists(state, file) && city.files[file].path.toLowerCase().includes(query))
       .sort((a, b) => Number(inName(b)) - Number(inName(a)) || state.lines[b] - state.lines[a])
       .slice(0, FOUND_FILES)
-      .map((file) => this.fileItem(file, folderName(city.files[file].path) || "корень проекта"));
-    byId("found").replaceChildren(
-      ...(found.length ? found : [el("li", {}, "Таких файлов на эту дату нет.")]),
-    );
+      .map((file) => this.fileItem(file, folderName(city.files[file].path) || text.rootFolder));
+    byId("found").replaceChildren(...(found.length ? found : [el("li", {}, text.noFiles)]));
   }
 
   private fileItem(file: number, note: string): HTMLLIElement {
@@ -239,18 +256,15 @@ class App {
     const link = shareLink(this.city, this.snapshot);
     try {
       await navigator.clipboard.writeText(link);
-      button.textContent = "Скопировано";
-      setTimeout(() => (button.textContent = "Поделиться"), 1800);
+      button.textContent = text.copied;
+      setTimeout(() => (button.textContent = text.share), 1800);
     } catch {
-      window.prompt("Ссылка на город", link);
+      window.prompt(text.copyPrompt, link);
     }
   }
 }
 
-const messageOf = (error: unknown) =>
-  error instanceof TypeError || !(error instanceof Error)
-    ? "Нет связи с сервером. Проверь интернет и попробуй ещё раз."
-    : error.message;
+const errorKeyOf = (error: unknown): ErrorKey => (error instanceof CityError ? error.key : "offline");
 
 function readGraphics(): Graphics {
   try {
@@ -272,5 +286,5 @@ function saveGraphics(value: Graphics): void {
 try {
   void new App().openFromAddress();
 } catch {
-  showFailure("Браузер не дал включить 3D. Проверь, что включено аппаратное ускорение.", hideProgress);
+  showFailure("no_webgl", hideProgress);
 }

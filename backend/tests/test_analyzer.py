@@ -1,7 +1,7 @@
 import pytest
 
 from repocity.analyzer import analyze, pick_snapshots
-from repocity.errors import RepoCityError
+from repocity.errors import ErrorCode, RepoCityError
 from repocity.history import Commit
 
 THIRTY_LINES = "".join(f"line {i}\n" for i in range(30))
@@ -17,7 +17,7 @@ def commits_of(file: dict) -> int:
 
 def test_history_authors_and_deleted_files(repo):
     repo.commit({"src/a.py": "def f():\n    pass\n", "old.py": "x = 1\n"})
-    repo.commit({"src/a.py": "def f():\n    pass\n\nclass B:\n    pass\n"}, author="Боря")
+    repo.commit({"src/a.py": "def f():\n    pass\n\nclass B:\n    pass\n"}, author="Bob")
     repo.commit({"old.py": None, "имя с пробелом.md": "# Раз\n## Два"})
     city = analyze(repo.path, "o/r")
     files = files_of(city)
@@ -29,7 +29,7 @@ def test_history_authors_and_deleted_files(repo):
     assert [snapshot["files"] for snapshot in city["snapshots"]] == [2, 2, 2]
     assert [snapshot["lines"] for snapshot in city["snapshots"]] == [3, 6, 7]
     authors = {city["authors"][author]: count for author, count in files["src/a.py"]["authors"]}
-    assert authors == {"Аня": 1, "Боря": 1}
+    assert authors == {"Ann": 1, "Bob": 1}
 
 
 def test_rename_keeps_the_building_and_its_commits(repo):
@@ -46,7 +46,7 @@ def test_rename_keeps_the_building_and_its_commits(repo):
 def test_old_name_can_be_reused_after_rename(repo):
     repo.commit({"a.py": THIRTY_LINES})
     repo.commit({"a.py": None, "b.py": THIRTY_LINES})
-    repo.commit({"a.py": "совсем другое\n"})
+    repo.commit({"a.py": "something else\n"})
     files = files_of(analyze(repo.path, "o/r"))
 
     assert files["b.py"]["lines"] == [0, 30]
@@ -89,7 +89,7 @@ def test_junk_and_binaries_are_skipped(repo):
 
 def test_repo_without_text_files_is_a_clear_error(repo):
     repo.commit({"logo.png": b"\0"})
-    with pytest.raises(RepoCityError, match="нет текстовых"):
+    with pytest.raises(RepoCityError, match=ErrorCode.NO_TEXT_FILES):
         analyze(repo.path, "o/r")
 
 

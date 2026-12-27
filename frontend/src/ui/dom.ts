@@ -13,12 +13,12 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 
 export function radioGroup<T extends string>(
   host: HTMLElement,
-  options: [value: T, label: string][],
+  options: [value: T, textKey: string][],
   selected: T,
   onChange: (value: T) => void,
 ): void {
   host.append(
-    ...options.map(([value, label]) =>
+    ...options.map(([value, textKey]) =>
       el(
         "label",
         {},
@@ -29,8 +29,13 @@ export function radioGroup<T extends string>(
           checked: value === selected,
           onchange: () => onChange(value),
         }),
-        el("span", {}, label),
+        translated(el("span"), textKey),
       ),
     ),
   );
+}
+
+function translated(element: HTMLElement, textKey: string): HTMLElement {
+  element.dataset.i18n = textKey;
+  return element;
 }
